@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { calculateTfsa, type CalculatorInputs } from '../../lib/calculator';
+import { useBtcPrice } from '../../lib/useBtcPrice';
 import GrowthChart from './GrowthChart';
 
 const DEFAULT_INPUTS: CalculatorInputs = {
@@ -96,11 +97,49 @@ function ResultCard({ label, value, highlight, subtext }: ResultCardProps) {
   );
 }
 
+const cadFmt = new Intl.NumberFormat('en-CA', {
+  style: 'currency',
+  currency: 'CAD',
+  maximumFractionDigits: 0,
+});
+
+interface BtcPriceBadgeProps {
+  price: number | null;
+  loading: boolean;
+  error: boolean;
+}
+
+function BtcPriceBadge({ price, loading, error }: BtcPriceBadgeProps) {
+  if (loading) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-3 py-1 text-xs text-zinc-500 ring-1 ring-zinc-700">
+        <span className="h-1.5 w-1.5 rounded-full bg-zinc-600 animate-pulse" />
+        Fetching BTC price…
+      </span>
+    );
+  }
+  if (error || price === null) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-3 py-1 text-xs text-zinc-500 ring-1 ring-zinc-700">
+        <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+        BTC price unavailable
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/10 px-3 py-1 text-xs font-medium text-orange-300 ring-1 ring-orange-500/20">
+      <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
+      BTC {cadFmt.format(price)} CAD
+    </span>
+  );
+}
+
 export default function CalculatorForm() {
   const [contribution, setContribution] = useState(String(DEFAULT_INPUTS.annualContribution));
   const [years, setYears] = useState(String(DEFAULT_INPUTS.years));
   const [growthRate, setGrowthRate] = useState(String(DEFAULT_INPUTS.btcGrowthRate * 100));
   const [taxRate, setTaxRate] = useState(String(DEFAULT_INPUTS.effectiveTaxRate * 100));
+  const btcPrice = useBtcPrice();
 
   const inputs: CalculatorInputs = {
     annualContribution: Math.max(0, Number(contribution) || 0),
@@ -115,9 +154,12 @@ export default function CalculatorForm() {
     <div className="w-full max-w-3xl mx-auto space-y-8">
       {/* Inputs */}
       <div className="rounded-2xl bg-zinc-900 ring-1 ring-zinc-800 p-6 space-y-5">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-          Your Assumptions
-        </h2>
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+            Your Assumptions
+          </h2>
+          <BtcPriceBadge {...btcPrice} />
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <InputField
             label="Annual Contribution"
