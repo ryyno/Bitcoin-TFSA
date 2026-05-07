@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { calculateTfsa, type CalculatorInputs } from '../../lib/calculator';
+import GrowthChart from './GrowthChart';
 
 const DEFAULT_INPUTS: CalculatorInputs = {
   annualContribution: 7000,
@@ -111,7 +112,7 @@ export default function CalculatorForm() {
   const result = calculateTfsa(inputs);
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-8">
+    <div className="w-full max-w-3xl mx-auto space-y-8">
       {/* Inputs */}
       <div className="rounded-2xl bg-zinc-900 ring-1 ring-zinc-800 p-6 space-y-5">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
@@ -157,6 +158,27 @@ export default function CalculatorForm() {
         </div>
       </div>
 
+      {/* Summary callout */}
+      <div className="rounded-2xl bg-orange-500/10 ring-1 ring-orange-500/30 p-6 text-center space-y-1">
+        <p className="text-sm font-medium text-orange-400 uppercase tracking-wider">
+          By using a TFSA you keep
+        </p>
+        <p className="text-5xl font-bold tabular-nums text-orange-300">
+          {formatCurrency(result.delta)}
+        </p>
+        <p className="text-sm text-zinc-400">
+          more over {inputs.years} year{inputs.years !== 1 ? 's' : ''} on {formatCurrency(inputs.annualContribution)}/yr at {(inputs.btcGrowthRate * 100).toFixed(0)}% annual growth
+        </p>
+      </div>
+
+      {/* Year-by-year chart */}
+      <div className="rounded-2xl bg-zinc-900 ring-1 ring-zinc-800 p-6 space-y-4">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+          Growth Over Time
+        </h2>
+        <GrowthChart data={result.yearlyData} />
+      </div>
+
       {/* Results */}
       <div className="space-y-4">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
@@ -174,12 +196,6 @@ export default function CalculatorForm() {
             subtext={`${formatCurrency(result.taxOwed)} lost to CRA`}
           />
         </div>
-        <ResultCard
-          label="TFSA Advantage"
-          value={formatCurrency(result.delta)}
-          highlight
-          subtext={`Over ${inputs.years} years on ${formatCurrency(inputs.annualContribution)}/yr at ${(inputs.btcGrowthRate * 100).toFixed(0)}% growth`}
-        />
         <div className="grid grid-cols-2 gap-3 text-center">
           <div className="rounded-xl bg-zinc-900 ring-1 ring-zinc-800 p-3">
             <p className="text-xs text-zinc-500 mb-0.5">Total Contributed</p>
