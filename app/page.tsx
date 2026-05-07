@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import CalculatorForm from './components/CalculatorForm';
 
 export default function Home() {
@@ -18,8 +19,10 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Calculator */}
-        <CalculatorForm />
+        {/* Calculator — Suspense required for useSearchParams prerendering */}
+        <Suspense>
+          <CalculatorForm />
+        </Suspense>
       </div>
     </main>
   );

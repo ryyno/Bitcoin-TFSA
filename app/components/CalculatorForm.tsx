@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { calculateTfsa, type CalculatorInputs } from '../../lib/calculator';
 import { useBtcPrice } from '../../lib/useBtcPrice';
 import GrowthChart from './GrowthChart';
@@ -135,11 +136,46 @@ function BtcPriceBadge({ price, loading, error }: BtcPriceBadgeProps) {
 }
 
 export default function CalculatorForm() {
-  const [contribution, setContribution] = useState(String(DEFAULT_INPUTS.annualContribution));
-  const [years, setYears] = useState(String(DEFAULT_INPUTS.years));
-  const [growthRate, setGrowthRate] = useState(String(DEFAULT_INPUTS.btcGrowthRate * 100));
-  const [taxRate, setTaxRate] = useState(String(DEFAULT_INPUTS.effectiveTaxRate * 100));
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const [contribution, setContribution] = useState(
+    searchParams.get('contribution') ?? String(DEFAULT_INPUTS.annualContribution)
+  );
+  const [years, setYears] = useState(
+    searchParams.get('years') ?? String(DEFAULT_INPUTS.years)
+  );
+  const [growthRate, setGrowthRate] = useState(
+    searchParams.get('growth') ?? String(DEFAULT_INPUTS.btcGrowthRate * 100)
+  );
+  const [taxRate, setTaxRate] = useState(
+    searchParams.get('tax') ?? String(DEFAULT_INPUTS.effectiveTaxRate * 100)
+  );
+  const [copied, setCopied] = useState(false);
   const btcPrice = useBtcPrice();
+
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    const params = new URLSearchParams();
+    params.set('contribution', contribution);
+    params.set('years', years);
+    params.set('growth', growthRate);
+    params.set('tax', taxRate);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [contribution, years, growthRate, taxRate, router, pathname]);
+
+  function handleCopyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }
 
   const inputs: CalculatorInputs = {
     annualContribution: Math.max(0, Number(contribution) || 0),
@@ -158,7 +194,16 @@ export default function CalculatorForm() {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
             Your Assumptions
           </h2>
-          <BtcPriceBadge {...btcPrice} />
+          <div className="flex items-center gap-2">
+            <BtcPriceBadge {...btcPrice} />
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-300 ring-1 ring-zinc-700 transition hover:bg-zinc-700 hover:text-zinc-100"
+            >
+              {copied ? '✓ Copied' : 'Copy link'}
+            </button>
+          </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <InputField
