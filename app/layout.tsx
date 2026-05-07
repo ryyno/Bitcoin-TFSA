@@ -12,10 +12,35 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://bitcoin-tfsa.vercel.app";
+const title = "Bitcoin TFSA Impact Calculator — See How Much More You Keep";
+const description =
+  "See how much more you keep by holding Bitcoin in a Canadian Tax-Free Savings Account (TFSA) vs. a taxable account. Free calculator for Canadians.";
+
 export const metadata: Metadata = {
-  title: "Bitcoin TFSA Impact Calculator",
-  description:
-    "See how much more you keep by holding Bitcoin in a Canadian Tax-Free Savings Account (TFSA) vs. a taxable account.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: title,
+    template: "%s | Bitcoin TFSA Calculator",
+  },
+  description,
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    siteName: "Bitcoin TFSA Impact Calculator",
+    locale: "en_CA",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title,
+    description,
+  },
 };
 
 export default function RootLayout({
